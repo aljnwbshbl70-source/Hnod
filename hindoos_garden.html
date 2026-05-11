@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حديقة الهنود</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;850&family=Readex+Pro:wght@300;400;600;750&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f0ff;
+            --secondary: #ff007f;
+            --bg-dark: #08090c;
+            --card-bg: rgba(17, 20, 28, 0.65);
+            --border-glow: rgba(0, 240, 255, 0.15);
+            --text-main: #f0f2f5;
+            --text-muted: #9fa4b0;
+            --gold-admin: #ffcc00;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(-45deg, #08090c, #121824, #051a0f, #08090c);
+            background-size: 400% 400%;
+            animation: gradientBG 18s ease infinite;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* رأس الصفحة */
+        .header {
+            background: rgba(8, 9, 12, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 18px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-family: 'Readex Pro', sans-serif;
+            font-size: 24px;
+            font-weight: 750;
+            background: linear-gradient(45deg, var(--primary), #0072ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(0, 240, 255, 0.35);
+            letter-spacing: 0.5px;
+        }
+
+        /* شريط التنقل السفلي */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 28px 0;
+            background: rgba(10, 12, 18, 0.95);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 2000;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 -10px 35px rgba(0,0,0,0.6);
+        }
+
+        .nav-item {
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            opacity: 0.5;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .nav-item.active .icon {
+            opacity: 1;
+            transform: translateY(-5px) scale(1.15);
+        }
+
+        /* تأثير مؤشر النيون النشط */
+        .nav-item.active::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 32px;
+            height: 3px;
+            background: var(--primary);
+            box-shadow: 0 0 12px var(--primary);
+            border-radius: 10px;
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { opacity: 0.6; box-shadow: 0 0 8px var(--primary); }
+            50% { opacity: 1; box-shadow: 0 0 16px var(--primary); }
+            100% { opacity: 0.6; box-shadow: 0 0 8px var(--primary); }
+        }
+
+        /* الصفحات */
+        .page {
+            display: none;
+            padding: 20px;
+            padding-bottom: 130px;
+            animation: pageEnter 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes pageEnter {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ذكريات (الدردشة) */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 230px);
+            gap: 15px;
+        }
+
+        #chat-window {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.04);
+            scroll-behavior: smooth;
+        }
+
+        #chat-window::-webkit-scrollbar {
+            width: 4px;
+        }
+        #chat-window::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.12);
+            border-radius: 4px;
+        }
+
+        .msg-bubble {
+            padding: 14px 16px;
+            border-radius: 18px;
+            max-width: 85%;
+            align-self: flex-start;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+            animation: msgFade 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes msgFade {
+            from { opacity: 0; transform: translateX(15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .msg-bubble.mine {
+            align-self: flex-end;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            animation: msgFadeMine 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes msgFadeMine {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* فقاعة رسائل المطور (همام 👑) بمظهر ملوكي ذهبي متوهج */
+        .msg-bubble.admin {
+            border-right: 3px solid var(--gold-admin);
+            background: linear-gradient(135deg, rgba(255, 204, 0, 0.1), rgba(255, 0, 127, 0.05));
+            box-shadow: 0 4px 18px rgba(255, 204, 0, 0.15);
+        }
+
+        .msg-sender {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* تمييز اسم المطور */
+        .msg-bubble.admin .msg-sender span {
+            color: var(--gold-admin);
+            text-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
+        }
+
+        .msg-text {
+            font-size: 14.5px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .msg-bubble img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .del-btn {
+            font-size: 10px;
+            color: #ff4d4d;
+            cursor: pointer;
+            margin-right: 12px;
+            text-decoration: underline;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+        }
+        
+        .del-btn:hover {
+            opacity: 1;
+        }
+
+        /* شريط إدخال الدردشة */
+        .chat-input-bar {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .chat-input-bar textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            resize: none;
+            height: 42px;
+            padding: 10px 5px;
+            outline: none;
+        }
+
+        .chat-tools-btn {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 19px;
+            transition: all 0.2s ease;
+        }
+
+        .chat-tools-btn:hover {
+            background: rgba(255,255,255,0.12);
+            transform: scale(1.05);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary), #0072ff);
+            color: #000;
+            font-weight: 850;
+            border: none;
+            border-radius: 14px;
+            height: 44px;
+            padding: 0 20px;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        /* الملعب والتكتيك بمظهر عشبي سينمائي مذهل */
+        .stadium-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .pitch {
+            /* تصميم عشب ثلاثي الأبعاد مقسم طولياً */
+            background: repeating-linear-gradient(
+                90deg,
+                #072414 0px,
+                #072414 45px,
+                #0b311c 45px,
+                #0b311c 90px
+            );
+            height: 490px;
+            width: 100%;
+            position: relative;
+            border-radius: 26px;
+            border: 3px solid rgba(255,255,255,0.2);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.7), inset 0 0 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+
+        /* خطوط الملعب */
+        .pitch-center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 95px;
+            height: 95px;
+            border: 2px dashed rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+
+        .pitch-center-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255,255,255,0.18);
+        }
+
+        .pitch-penalty-area-top {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 190px;
+            height: 85px;
+            border-bottom: 2px solid rgba(255,255,255,0.18);
+            border-left: 2px solid rgba(255,255,255,0.18);
+            border-right: 2px solid rgba(255,255,255,0.18);
+        }
+
+        .pitch-penalty-area-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 190px;
+            height: 85px;
+            border-top: 2px solid rgba(255,255,255,0.18);
+            border-left: 2px solid rgba(255,255,255,0.18);
+            border-right: 2px solid rgba(255,255,255,0.18);
+        }
+
+        /* كرت اللاعب على الملعب */
+        .player-node {
+            position: absolute;
+            width: 65px;
+            text-align: center;
+            cursor: grab;
+            z-index: 100;
+            touch-action: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.08s linear;
+        }
+
+        .player-node:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+
+        .player-node img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2.5px solid var(--primary);
+            object-fit: cover;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+            background: #111;
+        }
+
+        .player-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            margin-top: 5px;
+            background: rgba(0, 0, 0, 0.88);
+            padding: 3px 8px;
+            border-radius: 8px;
+            white-space: nowrap;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        /* دكة البدلاء */
+        .bench-section {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .bench-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 12px;
+            min-height: 85px;
+            align-items: center;
+        }
+
+        .bench-player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .bench-player:hover {
+            transform: scale(1.05);
+        }
+
+        .bench-player img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--text-muted);
+            object-fit: cover;
+            background: #222;
+        }
+
+        /* الاستمارات والبطاقات */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.05);
+            margin-bottom: 22px;
+        }
+
+        h2, h3, h4 {
+            margin-top: 0;
+            color: #fff;
+            font-family: 'Readex Pro', sans-serif;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 18px;
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 14px;
+            margin-bottom: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--primary), #0072ff);
+            color: #000;
+            font-weight: 750;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 18px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn-action:active {
+            transform: scale(0.96);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--secondary), #cc0052);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(255, 0, 127, 0.3);
+        }
+
+        /* لوحة التحكم للمطور */
+        .dev-badge {
+            display: inline-block;
+            background: rgba(255, 204, 0, 0.15);
+            color: var(--gold-admin);
+            border: 1px solid var(--gold-admin);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-top: 8px;
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.1);
+        }
+
+        .dev-player-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+        }
+
+        .dev-player-row img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-left: 12px;
+        }
+
+        /* منبثق التعديل الشامل للمطور */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #11141a;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 450px;
+            padding: 25px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.9);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 22px;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+        
+        .modal-close:hover {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1 id="app-title">حديقة الهنود</h1>
+    </div>
+
+    <div id="page-memories" class="page active">
+        <div class="chat-container">
+            <div id="chat-window"></div>
+            <div id="chat-bar" style="display:none;">
+                <div class="chat-input-bar">
+                    <input type="file" id="chat-file" style="display:none" accept="image/*">
+                    <button onclick="document.getElementById('chat-file').click()" class="chat-tools-btn">🖼️</button>
+                    <textarea id="chat-txt" placeholder="اكتب ذكرياتك هنا..."></textarea>
+                    <button class="send-btn" onclick="pushMemory()">نشر</button>
+                </div>
+            </div>
+            <p id="lock-text" style="text-align:center; color: var(--text-muted); font-size:13px;">يرجى تسجيل الدخول لتتمكن من إرسال الصور والمشاركة بالذكريات.</p>
+        </div>
+    </div>
+
+    <div id="page-stadium" class="page">
+        <div class="stadium-container">
+            <div class="pitch" id="football-pitch">
+                <div class="pitch-center-circle"></div>
+                <div class="pitch-center-line"></div>
+                <div class="pitch-penalty-area-top"></div>
+                <div class="pitch-penalty-area-bottom"></div>
+            </div>
+            
+            <div class="bench-section">
+                <h4 style="margin-bottom:12px;">دكة البدلاء</h4>
+                <div class="bench-grid" id="bench-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-profile" class="page">
+        <div id="auth-form" class="glass-card">
+            <h3>تسجيل الدخول</h3>
+            <input type="text" id="user-key" placeholder="اسم المستخدم">
+            <input type="password" id="pass-key" placeholder="كلمة المرور">
+            <button class="btn-action" onclick="authSession()">دخول آمن</button>
+        </div>
+
+        <div id="user-hub" style="display:none;">
+            <div class="glass-card">
+                <h3 style="margin-bottom:5px;">مرحباً <span id="hello-name"></span></h3>
+                <span id="role-badge" style="color:var(--primary); font-weight:700;"></span>
+                <div id="dev-badge-el" class="dev-badge" style="display:none;">👑 حساب المطور الرئيسي (همام)</div>
+            </div>
+
+            <div id="personal-edit-section" class="glass-card">
+                <h3>تعديل الملف الشخصي</h3>
+                <label style="font-size:12px; color:var(--text-muted)">تغيير كلمة المرور</label>
+                <input type="password" id="my-pass" placeholder="كلمة مرور جديدة">
+                
+                <label style="font-size:12px; color:var(--text-muted)">تعديل الوصف</label>
+                <textarea id="my-bio" placeholder="تعديل وصفك الشخصي..."></textarea>
+                
+                <label style="font-size:12px; color:var(--text-muted)">العمر</label>
+                <input type="number" id="my-age" placeholder="العمر">
+                
+                <label style="font-size:12px; color:var(--text-muted)">تعديل الصورة الشخصية</label>
+                <input type="file" id="my-pic" accept="image/*" style="padding:8px;">
+                
+                <button class="btn-action" onclick="saveMyInfo()">حفظ التعديلات</button>
+            </div>
+
+            <button id="dev-portal-btn" class="btn-action btn-danger" style="display:none; margin-top:15px;" onclick="nav('page-dev')">لوحة تحكم الإدارة (همام)</button>
+        </div>
+    </div>
+
+    <div id="page-dev" class="page">
+        <div class="glass-card">
+            <h2 style="color:var(--secondary); margin-bottom:5px;">إدارة حديقة الهنود</h2>
+            <p style="color:var(--text-muted); font-size:12px; margin-bottom:15px;">لوحة السيطرة والتحكم الكاملة الخاصة بـ همام</p>
+            
+            <button class="btn-action" onclick="openAddPlayerModal()" style="margin-bottom:15px;">➕ إضافة لاعب جديد للمنظومة</button>
+            
+            <h3 style="margin-top:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:10px;">إدارة قائمة اللاعبين الحالية</h3>
+            <div id="dev-player-list"></div>
+        </div>
+    </div>
+
+    <div id="addPlayerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة لاعب جديد</h3>
+                <span class="modal-close" onclick="closeAddPlayerModal()">✕</span>
+            </div>
+            <input type="text" id="new-u" placeholder="اسم المستخدم">
+            <input type="password" id="new-p" placeholder="كلمة المرور">
+            <select id="new-s">
+                <option value="main">لاعب أساسي (في الملعب)</option>
+                <option value="bench">لاعب احتياط (في الدكة)</option>
+            </select>
+            <button class="btn-action" onclick="dev_AddPlayer()">إعتماد الإضافة</button>
+        </div>
+    </div>
+
+    <div id="editPlayerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تعديل بيانات العضو بالكامل</h3>
+                <span class="modal-close" onclick="closeEditPlayerModal()">✕</span>
+            </div>
+            <input type="hidden" id="edit-player-id">
+            
+            <label style="font-size:12px; color:var(--text-muted)">الاسم الكامل</label>
+            <input type="text" id="edit-name">
+            
+            <label style="font-size:12px; color:var(--text-muted)">كلمة المرور</label>
+            <input type="text" id="edit-pass">
+            
+            <label style="font-size:12px; color:var(--text-muted)">حالة اللاعب (الملعب / الدكة)</label>
+            <select id="edit-status">
+                <option value="main">لاعب أساسي (في الملعب)</option>
+                <option value="bench">لاعب احتياط (في الدكة)</option>
+            </select>
+
+            <label style="font-size:12px; color:var(--text-muted)">العمر</label>
+            <input type="number" id="edit-age">
+
+            <label style="font-size:12px; color:var(--text-muted)">الوصف الشخصي</label>
+            <textarea id="edit-bio" placeholder="الوصف الشخصي..."></textarea>
+
+            <label style="font-size:12px; color:var(--text-muted)">تحديث صورة اللاعب</label>
+            <input type="file" id="edit-pic" accept="image/*" style="padding:8px;">
+
+            <button class="btn-action" onclick="dev_SaveEditedPlayer()" style="margin-bottom:10px;">حفظ التغييرات الشاملة</button>
+            <button class="btn-action btn-danger" onclick="dev_DeleteUserDirect()">حذف الحساب نهائياً</button>
+        </div>
+    </div>
+
+    <div class="nav-bar">
+        <div class="nav-item active" onclick="nav('page-memories', this)">
+            <span class="icon">📸</span>
+            <span>ذكريات</span>
+        </div>
+        <div class="nav-item" onclick="nav('page-stadium', this)">
+            <span class="icon">🏟️</span>
+            <span>الملعب</span>
+        </div>
+        <div class="nav-item" onclick="nav('page-profile', this)">
+            <span class="icon">👤</span>
+            <span>أنا</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBuJWLmkpjPXUHW-5HmBuzLPmzxYRstNl8",
+            authDomain: "bdbdsb.firebaseapp.com",
+            projectId: "bdbdsb",
+            storageBucket: "bdbdsb.firebasestorage.app",
+            messagingSenderId: "263044212656",
+            appId: "1:263044212656:web:659b018e1bc935d1035875",
+            measurementId: "G-DM5CBGBDRN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        let userAcc = null;
+
+        // دالة التنقل بين الصفحات
+        window.nav = (id, el) => {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                el.classList.add('active');
+            } else {
+                if(id === 'page-memories') document.querySelectorAll('.nav-item')[0].classList.add('active');
+                if(id === 'page-stadium') document.querySelectorAll('.nav-item')[1].classList.add('active');
+                if(id === 'page-profile') document.querySelectorAll('.nav-item')[2].classList.add('active');
+            }
+        };
+
+        // تحويل الملفات إلى أكواد Base64
+        const toBase64 = f => new Promise(res => {
+            const r = new FileReader();
+            r.readAsDataURL(f);
+            r.onload = () => res(r.result);
+        });
+
+        // تسجيل الدخول والتحقق الآمن للأعضاء والمطور همام
+        window.authSession = async () => {
+            const u = document.getElementById('user-key').value;
+            const p = document.getElementById('pass-key').value;
+
+            if(u === "همام" && p === "764956564") {
+                userAcc = { name: "همام", role: "dev", id: "dev_id" };
+                initHome(true);
+            } else {
+                const q = await getDocs(collection(db, "players"));
+                                let found = false;
+                q.forEach(d => {
+                    const data = d.data();
+                    if(data.name === u && data.pass === p) {
+                        userAcc = { ...data, id: d.id, role: "player" };
+                        initHome(false);
+                        found = true;
+                    }
+                });
+                if(!found) alert("اسم المستخدم أو كلمة المرور غير صحيحة.");
+            }
+        };
+
+        function initHome(isDev) {
+            document.getElementById('auth-form').style.display = "none";
+            document.getElementById('user-hub').style.display = "block";
+            document.getElementById('chat-bar').style.display = "block";
+            document.getElementById('lock-text').style.display = "none";
+            document.getElementById('hello-name').innerText = userAcc.name;
+            document.getElementById('role-badge').innerText = isDev ? "المطور الرئيسي" : "عضو الفريق";
+            
+            if(isDev) {
+                document.getElementById('dev-badge-el').style.display = "block";
+                document.getElementById('dev-portal-btn').style.display = "block";
+                document.getElementById('personal-edit-section').style.display = "none";
+            } else {
+                document.getElementById('dev-badge-el').style.display = "none";
+                document.getElementById('dev-portal-btn').style.display = "none";
+                document.getElementById('personal-edit-section').style.display = "block";
+                
+                document.getElementById('my-pass').value = userAcc.pass || '';
+                document.getElementById('my-bio').value = userAcc.desc || '';
+                document.getElementById('my-age').value = userAcc.age || '';
+            }
+        }
+
+        // إرسال الذكرى (الدردشة)
+        window.pushMemory = async () => {
+            if(!userAcc) return alert("سجل دخولك أولاً!");
+            const txt = document.getElementById('chat-txt').value;
+            const file = document.getElementById('chat-file').files[0];
+            let pic = "";
+            if(file) pic = await toBase64(file);
+            
+            if(txt.trim() || pic) {
+                await addDoc(collection(db, "chat"), {
+                    sender: userAcc.name,
+                    msg: txt,
+                    img: pic,
+                    time: Date.now()
+                });
+                document.getElementById('chat-txt').value = "";
+                document.getElementById('chat-file').value = "";
+            }
+        };
+
+        // استرجاع الذكريات والدردشة بشكل مباشر وتلقائي
+        onSnapshot(query(collection(db, "chat"), orderBy("time", "asc")), (s) => {
+            const win = document.getElementById('chat-window');
+            win.innerHTML = "";
+            s.forEach(d => {
+                const m = d.data();
+                const isMyMessage = userAcc && userAcc.name === m.sender;
+                const isAdmin = m.sender === 'همام';
+                win.innerHTML += `
+                    <div class="msg-bubble ${isMyMessage ? 'mine' : ''} ${isAdmin ? 'admin' : ''}">
+                        <div class="msg-sender">
+                            <span>${m.sender} ${isAdmin ? '👑' : ''}</span>
+                            ${userAcc?.role === 'dev' ? `<span class="del-btn" onclick="delMsg('${d.id}')">حذف الإدارة</span>` : ''}
+                        </div>
+                        <div class="msg-text">${m.msg}</div>
+                        ${m.img ? `<img src="${m.img}">` : ''}
+                    </div>
+                `;
+            });
+            win.scrollTop = win.scrollHeight;
+        });
+
+        window.delMsg = (id) => {
+            if(confirm("هل أنت متأكد من حذف هذه الذكرى نهائياً؟")) {
+                deleteDoc(doc(db, "chat", id));
+            }
+        };
+
+        // إدارة لوحة تحكم الإضافة
+        window.openAddPlayerModal = () => document.getElementById('addPlayerModal').style.display = 'flex';
+        window.closeAddPlayerModal = () => document.getElementById('addPlayerModal').style.display = 'none';
+
+        // استرجاع وتحديث قائمة اللاعبين لحظياً بالملعب والدكة
+        onSnapshot(collection(db, "players"), (s) => {
+            const p = document.getElementById('football-pitch');
+            const b = document.getElementById('bench-area');
+            const devList = document.getElementById('dev-player-list');
+            
+            p.querySelectorAll('.player-node').forEach(node => node.remove());
+            b.innerHTML = "";
+            devList.innerHTML = "";
+
+            s.forEach(d => {
+                const u = d.data();
+                const id = d.id;
+                
+                if (u.status === "main") {
+                    const node = document.createElement('div');
+                    node.className = 'player-node';
+                    node.style.left = (u.x || 50) + 'px';
+                    node.style.top = (u.y || 50) + 'px';
+                    node.innerHTML = `
+                        <img src="${u.img || 'https://www.w3schools.com/howto/img_avatar.png'}">
+                        <div class="player-label">${u.name}</div>
+                    `;
+                    
+                    // استدعاء دالة السحب والإفلات التفاعلية
+                    makeDraggable(node, id);
+                    p.appendChild(node);
+                } else {
+                    b.innerHTML += `
+                        <div class="bench-player" onclick="${userAcc?.role === 'dev' ? `dev_showFullPlayerEdit('${id}')` : ''}">
+                            <img src="${u.img || 'https://www.w3schools.com/howto/img_avatar.png'}">
+                            <div style="font-size:10px; margin-top:3px; color:#fff">${u.name}</div>
+                        </div>
+                    `;
+                }
+
+                // عرض لوحة التحكم الكاملة عند همام المطور
+                if (userAcc?.role === 'dev') {
+                    devList.innerHTML += `
+                        <div class="dev-player-row">
+                            <div style="display:flex; align-items:center;">
+                                <img src="${u.img || 'https://www.w3schools.com/howto/img_avatar.png'}">
+                                <div>
+                                    <b style="color:white; display:block;">${u.name}</b>
+                                    <small style="color:var(--text-muted)">الحالة: ${u.status === 'main' ? 'أساسي' : 'احتياط'}</small>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <button onclick="dev_SwapStatus('${id}', '${u.status}')" style="background:#222; border:1px solid #444; color:white; padding:5px 10px; border-radius:6px; font-size:11px;">🔄 تبديل دكة/ملعب</button>
+                                <button onclick="dev_showFullPlayerEdit('${id}')" style="background:var(--primary); color:#000; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:700;">⚙️ تحكم كامل</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+        });
+
+        // دالة السحب والإفلات التفاعلية المحدثة لمنع التعديل إلا للمطور فقط
+        function makeDraggable(el, id) {
+            let active = false;
+            let currentX;
+            let currentY;
+            let initialX;
+            let initialY;
+            let xOffset = parseFloat(el.style.left) || 0;
+            let yOffset = parseFloat(el.style.top) || 0;
+
+            el.addEventListener("touchstart", dragStart, { passive: false });
+            el.addEventListener("mousedown", dragStart, false);
+
+            function dragStart(e) {
+                if (!userAcc || userAcc.role !== 'dev') {
+                    return; 
+                }
+
+                active = true;
+                const rect = el.getBoundingClientRect();
+                const parentRect = document.getElementById('football-pitch').getBoundingClientRect();
+                
+                xOffset = rect.left - parentRect.left;
+                yOffset = rect.top - parentRect.top;
+
+                if (e.type === "touchstart") {
+                    initialX = e.touches[0].clientX - xOffset;
+                    initialY = e.touches[0].clientY - yOffset;
+                } else {
+                    initialX = e.clientX - xOffset;
+                    initialY = e.clientY - yOffset;
+                }
+                
+                if (e.target === el || el.contains(e.target)) {
+                    document.addEventListener("touchend", dragEnd, false);
+                    document.addEventListener("touchmove", drag, { passive: false });
+                    document.addEventListener("mouseup", dragEnd, false);
+                    document.addEventListener("mousemove", drag, false);
+                }
+            }
+
+            function drag(e) {
+                if (active) {
+                    e.preventDefault();
+                    if (e.type === "touchmove") {
+                        currentX = e.touches[0].clientX - initialX;
+                        currentY = e.touches[0].clientY - initialY;
+                    } else {
+                        currentX = e.clientX - initialX;
+                        currentY = e.clientY - initialY;
+                    }
+
+                    const parent = document.getElementById('football-pitch');
+                    const maxW = parent.clientWidth - el.clientWidth;
+                    const maxH = parent.clientHeight - el.clientHeight;
+
+                    if (currentX < 0) currentX = 0;
+                    if (currentY < 0) currentY = 0;
+                    if (currentX > maxW) currentX = maxW;
+                    if (currentY > maxH) currentY = maxH;
+
+                    xOffset = currentX;
+                    yOffset = currentY;
+
+                    el.style.left = currentX + 'px';
+                    el.style.top = currentY + 'px';
+                }
+            }
+
+            async function dragEnd() {
+                active = false;
+                await updateDoc(doc(db, "players", id), {
+                    x: xOffset,
+                    y: yOffset
+                });
+                document.removeEventListener("touchmove", drag);
+                document.removeEventListener("mousemove", drag);
+            }
+        }
+
+        // إضافة لاعب جديد بواسطة همام
+        window.dev_AddPlayer = async () => {
+            const name = document.getElementById('new-u').value.trim();
+            const pass = document.getElementById('new-p').value.trim();
+            const status = document.getElementById('new-s').value;
+            
+            if(!name || !pass) return alert("يرجى ملء جميع الحقول!");
+            
+            await addDoc(collection(db, "players"), {
+                name, pass, status, x: 100, y: 150, img: "", desc: "", age: ""
+            });
+            closeAddPlayerModal();
+            document.getElementById('new-u').value = "";
+            document.getElementById('new-p').value = "";
+            alert("تم إدراج العضو بنجاح!");
+        };
+
+        // تبديل سريع للحالة (أساسي / احتياط)
+        window.dev_SwapStatus = async (id, s) => {
+            await updateDoc(doc(db, "players", id), { status: s === 'main' ? 'bench' : 'main' });
+        };
+
+        // فتح منبثق التعديل الشامل لأي لاعب من قبل المطور
+        window.dev_showFullPlayerEdit = async (id) => {
+            const q = await getDocs(collection(db, "players"));
+            q.forEach(d => {
+                if (d.id === id) {
+                    const data = d.data();
+                    document.getElementById('edit-player-id').value = id;
+                    document.getElementById('edit-name').value = data.name || '';
+                    document.getElementById('edit-pass').value = data.pass || '';
+                    document.getElementById('edit-status').value = data.status || 'main';
+                    document.getElementById('edit-age').value = data.age || '';
+                    document.getElementById('edit-bio').value = data.desc || '';
+                    document.getElementById('editPlayerModal').style.display = 'flex';
+                }
+            });
+        };
+
+        window.closeEditPlayerModal = () => document.getElementById('editPlayerModal').style.display = 'none';
+
+        // حفظ التغييرات الشاملة للمطور على العضو
+        window.dev_SaveEditedPlayer = async () => {
+            const id = document.getElementById('edit-player-id').value;
+            const file = document.getElementById('edit-pic').files[0];
+            let upData = {
+                name: document.getElementById('edit-name').value.trim(),
+                pass: document.getElementById('edit-pass').value.trim(),
+                status: document.getElementById('edit-status').value,
+                age: document.getElementById('edit-age').value,
+                desc: document.getElementById('edit-bio').value
+            };
+            if(file) {
+                upData.img = await toBase64(file);
+            }
+            await updateDoc(doc(db, "players", id), upData);
+            closeEditPlayerModal();
+            alert("تم تحديث بيانات العضو بالكامل بنجاح!");
+        };
+
+        // حذف الحساب بشكل نهائي من قاعدة البيانات بواسطة همام
+        window.dev_DeleteUserDirect = async () => {
+            const id = document.getElementById('edit-player-id').value;
+            if (confirm("هل أنت متأكد تماماً من حذف هذا الحساب وطرد اللاعب نهائياً من حديقة الهنود؟")) {
+                await deleteDoc(doc(db, "players", id));
+                closeEditPlayerModal();
+                alert("تم طرد الحساب وحذفه نهائياً.");
+            }
+        };
+
+        // تحديث الملف الشخصي للاعب العادي نفسه
+        window.saveMyInfo = async () => {
+            if(!userAcc || userAcc.id === "dev_id") return;
+            const picFile = document.getElementById('my-pic').files[0];
+            let upData = {
+                pass: document.getElementById('my-pass').value || userAcc.pass,
+                desc: document.getElementById('my-bio').value,
+                age: document.getElementById('my-age').value
+            };
+            if(picFile) {
+                upData.img = await toBase64(picFile);
+            }
+            await updateDoc(doc(db, "players", userAcc.id), upData);
+            alert("تم حفظ معلوماتك بنجاح!");
+        };
+    </script>
+</body>
+</html>
+
+ 
